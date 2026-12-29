@@ -75,6 +75,8 @@ input[type=checkbox]:checked{background:#c05f45 conic-gradient(#fff3e2 0 0) cent
 .lr{display:grid;grid-template-columns:30px minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:4px 0;border-bottom:2px dotted var(--line)}.lr small,.lv small{display:block;color:var(--soft);font-size:14px}.lr .dd{font-weight:700;color:var(--soft)}.lr strong{white-space:nowrap}.en{color:#2f6f73}
 .lv{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 2px;border-bottom:2px dotted var(--line);color:var(--ink)}.lv i{width:18px;height:30px;background:var(--c)}.lv span:last-child{color:#c99000;letter-spacing:1px}
 #nlm{margin:8px 0 0;color:var(--soft);font-weight:700}#nlm:empty{display:none}
+#env{border:0;padding:16px;background:var(--paper);color:var(--ink);width:min(520px,94vw);max-height:92vh;box-shadow:inset 0 0 0 4px #e98f6b}#env::backdrop{background:#1f4340cc}
+#env img{display:block;width:100%;max-height:52vh;object-fit:contain;background:var(--deep);margin:10px 0}.eb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}#env-m{margin:8px 0 0;color:var(--soft);font-weight:700}#env-m:empty{display:none}
 #st{color:#cfe6dc;font-size:14px;margin:18px 0 0}
 #bk{color:#cfe6dc;margin-top:10px}#bk summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700}#bk textarea{background:var(--paper);color:var(--ink);padding:6px 10px}
 @media(max-width:900px){.sem{grid-template-columns:repeat(2,minmax(0,1fr))}.sem textarea{min-height:128px}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -83,6 +85,7 @@ input[type=checkbox]:checked{background:#c05f45 conic-gradient(#fff3e2 0 0) cent
 @media(max-width:430px){.sem{grid-template-columns:minmax(0,1fr)}.sem textarea{min-height:96px}}
 </style>
 <div id="corpo"><main id="pg"></main><aside id="meses" aria-label="Meses"></aside></div>
+<dialog id="env" aria-labelledby="env-t"><h3 id="env-t">Enviar lista</h3><img id="env-img" alt="Prévia da lista no estilo do planner"><label class="ck"><input type="checkbox" id="env-so">Mandar só o que falta</label><p class="eb"><button class="b" data-e="img">Enviar imagem</button><button class="b" data-e="txt">Enviar texto</button><button data-e="x">Fechar</button></p><p id="env-m" role="status"></p></dialog>
 <div id="av" role="status" hidden><span></span><button class="b">Desfazer</button></div>
 <script>
 {
@@ -132,7 +135,7 @@ const PG={
 mes(){D='mes-'+ui.a+'-'+p2(ui.m);const f=new Date(ui.a,ui.m-1,1).getDay(),n=new Date(ui.a,ui.m,0).getDate(),pre=D.slice(4)+'-';if(!ui.d.startsWith(pre))ui.d=hoje().startsWith(pre)?hoje():pre+'01';const k='d'+ui.d.slice(8);
 return top(M[ui.m-1]+' '+ui.a,M[ui.m-1].slice(0,3),'mm')+CA+`<div class="p g"><div class="cal">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=>`<b>${x}</b>`).join('')}${'<i></i>'.repeat(f)}${Array.from({length:n},(_,i)=>{const s=pre+p2(i+1);return `<button data-a="dia" data-n="${s}" class="${s===hoje()?'hj':''}" aria-pressed="${s===ui.d}"><strong>${i+1}</strong><span class="ev" id="e-${i+1}"></span><span id="c-${i+1}">${esc(get('d'+p2(i+1)))}</span></button>`}).join('')}</div><div class="ag" id="ag"></div>${ta(k,'Dia '+(+ui.d.slice(8))+', '+W[(dt(ui.d).getDay()+6)%7].toLowerCase(),3)}</div>`},
 semana(){const m=mon(ui.s);D='semana-'+m;return top('Semana',br(m)+' a '+br(add(m,6)),'ss')+CA+`<div class="sem">${W.map((w,i)=>`<div class="p"><h3>${w} <small>${+add(m,i).slice(8)}</small></h3><div class="ag" id="g${i}"></div>${ta('d'+i,w,3,1)}</div>`).join('')}</div>`},
-tarefas(){D='tarefas';return top('Tarefas')+`<div class="g g2">${[0,1,2,3].map(c=>`<section class="p"><input class="px" style="font-size:21px" id="f-c${c}t" data-k="c${c}t" value="${esc(get(`c${c}t`))}" placeholder="Nome da lista" aria-label="Nome da lista ${c+1}">${Array.from({length:get(`c${c}n`)||5},(_,i)=>`<div class="it"><input type="checkbox" id="f-c${c}x${i}" data-k="c${c}x${i}" ${get(`c${c}x${i}`)?'checked':''} aria-label="Feita"><input id="f-c${c}i${i}" data-k="c${c}i${i}" value="${esc(get(`c${c}i${i}`))}" aria-label="Tarefa ${i+1}"></div>`).join('')}<div class="top" style="margin:12px 0 0"><button class="b" data-a="mais" data-n="${c}">Mais uma linha</button><button data-a="limpa" data-n="${c}">Tirar as feitas</button></div></section>`).join('')}</div>`},
+tarefas(){D='tarefas';return top('Tarefas')+`<div class="g g2">${[0,1,2,3].map(c=>`<section class="p"><input class="px" style="font-size:21px" id="f-c${c}t" data-k="c${c}t" value="${esc(get(`c${c}t`))}" placeholder="Nome da lista" aria-label="Nome da lista ${c+1}">${Array.from({length:get(`c${c}n`)||5},(_,i)=>`<div class="it"><input type="checkbox" id="f-c${c}x${i}" data-k="c${c}x${i}" ${get(`c${c}x${i}`)?'checked':''} aria-label="Feita"><input id="f-c${c}i${i}" data-k="c${c}i${i}" value="${esc(get(`c${c}i${i}`))}" aria-label="Tarefa ${i+1}"></div>`).join('')}<div class="top" style="margin:12px 0 0"><button class="b" data-a="mais" data-n="${c}">Mais uma linha</button><button data-a="limpa" data-n="${c}">Tirar as feitas</button><button class="b" data-a="envia" data-n="${c}">Enviar</button></div></section>`).join('')}</div>`},
 cuidado(){D='dia-'+ui.c;return top('Autocuidado',(ui.c===hoje()?'Hoje, ':'')+br(ui.c),'cc')+`<div class="g g2"><section class="p g st"><h3>Como estou hoje?</h3><div class="g" style="grid-template-columns:1fr 1fr"><div class="fd">${ta('me','Mente',3)}</div><div class="fd">${ta('co','Corpo',3)}</div></div>${ta('gr','Hoje agradeço por',3)}<div><span class="lb">Copos de água</span>${rate('ag',8,DROP,'Copos de água')}</div><div><span class="lb">Humor do dia</span>${rate('hu',10,HEART,'Humor do dia')}</div>${ta('no','Notas e lembretes',3)}${ta('am','Para amanhã',3)}</section><section class="p g st"><h3>Como anda meu pensamento</h3>${[['s1','Acreditar em mim'],['s2','Ver o lado bom'],['s3','Ser flexível'],['s4','Tomar decisões'],['s5','Seguir com o que combinei comigo']].map(x=>esc10(...x)).join('')}<p style="margin:0;color:var(--soft)">Preencha só o que quiser. Dia em branco também conta como dia.</p></section></div>`},
 leitura(){D='livros';if(ui.b!=='n'&&!(ui.b>=0))ui.b='n';const id=ui.b;if(id!=='n')return `<div class="top"><h2>${esc(get('b'+id+'t')||nome(id))}</h2><button class="b" data-a="lista">Voltar para a lista</button></div>`+ficha(id);
 const L=livros();return top('Leitura')+ficha('n')+`<p><button class="b" data-a="guarda">Guardar na estante</button></p><section class="p"><h3>Meus livros</h3>${L.map(linhaLivro).join('')||'<p>Nenhum livro guardado ainda. Preencha acima e toque em Guardar na estante.</p>'}</section>`},
@@ -172,13 +175,53 @@ function draw(){$('abas').innerHTML=V.map(([k,l,i])=>`<a href="#${k}" ${k===ui.v
 $('pg').innerHTML=PG[ui.v]()+'<p id="st"></p><details id="bk"><summary>Backup e troca de aparelho</summary><p>Copie suas anotações para guardar em outro lugar, ou cole aqui as de outro aparelho. Juntar nunca apaga: em cada campo fica o texto mais recente.</p><textarea id="bt" rows="3" aria-label="Texto do backup" placeholder="Cole o backup aqui"></textarea><p><button class="b" data-b="copia">Copiar tudo</button> <button class="b" data-b="junta">Juntar o que colei</button></p><p id="bm" role="status"></p></details>';agenda();status(shown||'Salvo neste aparelho.');
 const ms=['mes','contas'].includes(ui.v);$('meses').className=ms?'':'so';$('meses').innerHTML=`<button data-a="ano" data-n="-1" aria-label="Ano anterior">‹</button><button data-a="ano" data-n="0" aria-label="Ir para o mês atual">${ui.a}</button>`+M.map((m,i)=>`<button data-a="vm" data-n="${i+1}" aria-pressed="${ms&&ui.m===i+1}" aria-label="${m}">${m.slice(0,3)}</button>`).join('')+'<button data-a="ano" data-n="1" aria-label="Próximo ano">›</button>'}
 function go(){const h=location.hash.slice(1);if(PG[h])ui.v=h;draw();const n=$('abas'),a=n.querySelector('[aria-current]');if(a)n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.clientWidth/2;const s=$('meses'),b=s.querySelector('[aria-pressed=true]');if(b)s.scrollLeft=b.offsetLeft-s.offsetLeft-s.clientWidth/2}
+// Enviar lista: imagem no estilo do planner ou texto (WhatsApp e outros apps)
+let envC=0;
+const envLista=()=>{const c=envC,n=get(`c${c}n`,'tarefas')||5,so=$('env-so').checked;const it=[];for(let i=0;i<n;i++){const t=String(get(`c${c}i${i}`,'tarefas')||'').trim(),d=!!get(`c${c}x${i}`,'tarefas');if(t&&!(so&&d))it.push({t,d})}return{tt:String(get(`c${c}t`,'tarefas')||'').trim()||'Minha lista',it}};
+const envTexto=L=>`*${L.tt}*\n\n`+(L.it.map(x=>x.d?`✅ ~${x.t}~`:`⬜ ${x.t}`).join('\n')||'(lista vazia)')+'\n\n_Planner da serra_';
+async function envImagem(L){try{await Promise.all(['700 60px "Pixelify Sans"','40px "Atkinson Hyperlegible"'].map(x=>document.fonts?.load?.(x)))}catch{}
+const W=1080,PAD=48,IN=56,TX=W-2*PAD-2*IN-80,F='40px "Atkinson Hyperlegible", Verdana, sans-serif',cv=document.createElement('canvas'),x=cv.getContext('2d');
+x.font=F;const wrap=t=>{const out=[];let l='';for(const w of t.split(/\s+/)){const k=l?l+' '+w:w;if(x.measureText(k).width>TX&&l){out.push(l);l=w}else l=k}out.push(l);return out};
+const rows=L.it.map(i=>({...i,ls:wrap(i.t)})),TOP=230,hd=150,body=rows.reduce((a,r)=>a+Math.max(84,r.ls.length*50+34),0)||84,H=TOP+hd+body+IN+130;
+cv.width=W;cv.height=H;
+// cena de fazendinha em pixel art
+const P=document.createElement('canvas'),pw=180,ph=44;P.width=pw;P.height=ph;const p=P.getContext('2d'),R=(a,b,w,h,c)=>{p.fillStyle=c;p.fillRect(a,b,w,h)};
+['#f58f86','#f99f88','#fdb08b','#ffc191','#ffd39b'].forEach((c,i)=>R(0,i*6,pw,ph,c));
+for(let y=-7;y<=7;y++){const l=Math.round(Math.sqrt(52-y*y));R(118-l,16+y,l*2,1,'#fff1c4')}
+for(let a=0;a<pw;a++){R(a,Math.round(25-5*Math.sin(a/13+1)),1,ph,'#c9728f');R(a,Math.round(29-3*Math.sin(a/9+3)),1,ph,'#93548a');R(a,Math.round(33-2*Math.sin(a/7)),1,ph,'#56467c')}
+R(0,35,pw,ph,'#3d7a58');for(let a=0;a<pw;a+=3)R(a,34,1,1,'#5d9a62');
+const C={W:'#fffaf0',S:'#d8c5d0',r:'#e23b56',o:'#ffb03b',k:'#2a1420'};HEN[0].split('/').forEach((l,y)=>[...l].forEach((c,z)=>{if(C[c])R(140+z,27+y,1,1,C[c])}));
+HEN[1].split('/').forEach((l,y)=>[...l].forEach((c,z)=>{const D={W:'#6fa8e8',S:'#3f6fb8',r:'#e23b56',o:'#ffb03b',k:'#2a1420'};if(D[c])R(30+z,28+y,1,1,D[c])}));
+x.fillStyle='#1f4340';x.fillRect(0,0,W,H);x.imageSmoothingEnabled=false;x.drawImage(P,0,0,pw,ph,0,0,W,264);
+// papel com cantos de pixel
+const y0=TOP,y1=H-110,q=12,card=(c,o)=>{x.fillStyle=c;x.beginPath();const a=PAD+o,b=y0+o,e=W-PAD-o,f=y1-o;x.moveTo(a,b+2*q);x.lineTo(a+q,b+2*q);x.lineTo(a+q,b+q);x.lineTo(a+2*q,b+q);x.lineTo(a+2*q,b);x.lineTo(e-2*q,b);x.lineTo(e-2*q,b+q);x.lineTo(e-q,b+q);x.lineTo(e-q,b+2*q);x.lineTo(e,b+2*q);x.lineTo(e,f-2*q);x.lineTo(e-q,f-2*q);x.lineTo(e-q,f-q);x.lineTo(e-2*q,f-q);x.lineTo(e-2*q,f);x.lineTo(a+2*q,f);x.lineTo(a+2*q,f-q);x.lineTo(a+q,f-q);x.lineTo(a+q,f-2*q);x.lineTo(a,f-2*q);x.closePath();x.fill()};
+card('#e98f6b',0);card('#fff3e2',8);
+x.fillStyle='#8c2f55';x.font='700 60px "Pixelify Sans", "Courier New", monospace';x.textBaseline='alphabetic';let tl=L.tt;while(x.measureText(tl).width>W-2*PAD-2*IN&&tl.length>3)tl=tl.slice(0,-2)+'…';x.fillText(tl,PAD+IN,y0+IN+52);
+let yy=y0+hd;x.font=F;
+if(!rows.length){x.fillStyle='#75536b';x.fillText('Lista vazia',PAD+IN,yy+50)}
+for(const r of rows){const h=Math.max(84,r.ls.length*50+34),bx=PAD+IN,by=yy+14;x.fillStyle='#c05f45';x.fillRect(bx,by,46,46);x.fillStyle=r.d?'#c05f45':'#ffd2b5';x.fillRect(bx+7,by+7,32,32);if(r.d){x.fillStyle='#fff3e2';x.fillRect(bx+16,by+16,14,14)}
+x.fillStyle=r.d?'#75536b':'#3b1f3a';r.ls.forEach((l,j)=>{const ty=yy+52+j*50;x.fillText(l,bx+80,ty);if(r.d)x.fillRect(bx+80,ty-14,x.measureText(l).width,4)});
+x.fillStyle='#e3b9a6';for(let a=PAD+IN;a<W-PAD-IN;a+=12)x.fillRect(a,yy+h-4,6,3);yy+=h}
+x.fillStyle='#ffe9d6';x.font='700 34px "Pixelify Sans", "Courier New", monospace';x.textAlign='center';x.fillText('Planner da serra',W/2,H-48);x.textAlign='left';
+return cv}
+async function abreEnvio(c){envC=c;$('env-m').textContent='';const d=$('env');if(!d.open)d.showModal?.();await envPrevia()}
+async function envPrevia(){try{$('env-img').src=(await envImagem(envLista())).toDataURL('image/png')}catch{$('env-m').textContent='Não consegui montar a imagem. O envio em texto funciona.'}}
+const cancelou=e=>/cancel/i.test(String(e?.message||e?.errorMessage||e||''));
+async function envia(tipo){const L=envLista(),m=t=>$('env-m').textContent=t,txt=envTexto(L);if(!L.it.length){m('A lista está vazia.');return}
+try{if(tipo==='txt'){if(NAT)await NAT.nativePromise('Share','share',{text:txt,dialogTitle:'Enviar lista'});else if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);m('Texto copiado. Cole no WhatsApp.')}return}
+const url=(await envImagem(L)).toDataURL('image/png');
+if(NAT){const w=await NAT.nativePromise('Filesystem','writeFile',{path:'lista-planner.png',data:url.split(',')[1],directory:'CACHE'});await NAT.nativePromise('Share','share',{files:[w.uri],dialogTitle:'Enviar lista'});return}
+const fl=new File([await (await fetch(url)).blob()],'lista-planner.png',{type:'image/png'});if(navigator.canShare?.({files:[fl]}))await navigator.share({files:[fl]});else{const a=document.createElement('a');a.href=url;a.download='lista-planner.png';a.click();m('Imagem baixada. Envie pelo WhatsApp.')}}
+catch(e){if(!cancelou(e))m('Não consegui abrir o envio. Tente de novo.')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-e]')?.dataset.e;if(!b)return;if(b==='x')$('env').close();else envia(b)});
+$('env-so').addEventListener('change',envPrevia);
 let undo,ut;function aviso(t,f){undo=f;$('av').lastChild.hidden=!f;$('av').firstChild.textContent=t;$('av').hidden=false;clearTimeout(ut);ut=setTimeout(()=>$('av').hidden=true,7000)}
 $('av').lastChild.onclick=()=>{undo?.();$('av').hidden=true;draw()};
 const step=(k,n)=>ui[k]=Math.max(1,ui[k]+n);
 const A={agenda(){agenda(true)},mm(n){ui.nv=null;const d=new Date(ui.a,ui.m-1+ +n,1);ui.a=d.getFullYear();ui.m=d.getMonth()+1},ss(n){ui.s=add(ui.s,7*n)},cc(n){ui.c=add(ui.c,+n)},tt(n){step('t',+n)},nn(n){step('n',+n)},bb(n){const t=S.livros?.v.n||8;ui.b=(ui.b+ +n+t)%t},
 dia(n){ui.d=n},vm(n){ui.m=+n;ui.nv=null;if(!['mes','contas'].includes(ui.v)){ui.v='mes';location.hash='mes'}},ano(n){if(+n)ui.a+=+n;else{ui.a=+hoje().slice(0,4);ui.m=+hoje().slice(5,7);ui.d=hoje()}},
 abre(n){ui.b=+n;ui.v='leitura';location.hash='leitura';scrollTo(0,document.querySelector('header').offsetHeight)},prat(){put('n',(get('n')||8)+4)},
-lista(){ui.b='n'},novo(){ui.b='n';ui.v='leitura';location.hash='leitura'},
+lista(){ui.b='n'},envia(c){setTimeout(()=>abreEnvio(+c))},novo(){ui.b='n';ui.v='leitura';location.hash='leitura'},
 guarda(){if(!temLivro('n')){aviso('Escreva pelo menos o título antes de guardar.');return}const i=proxLivro(),vals=BF.map(f=>f==='c'?cc('n'):get('bn'+f));BF.forEach((f,j)=>{if(vals[j]!=null&&vals[j]!=='')put('b'+i+f,vals[j],'livros');put('bn'+f,null,'livros')});if(i>=(get('n','livros')||8))put('n',i+1,'livros');
 aviso('Livro guardado na estante.',()=>BF.forEach((f,j)=>{put('bn'+f,vals[j]??null,'livros');put('b'+i+f,null,'livros')}))},cor(n){put('b'+ui.b+'c',+n)},rate(n,e){const k=e.dataset.r;put(k,get(k)==n?+n-1:+n)},
 mais(c){put(`c${c}n`,(get(`c${c}n`)||5)+1)},

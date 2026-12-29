@@ -6,6 +6,8 @@
     "@capacitor/android": "8.7.2",
     "@capacitor/cli": "8.7.2",
     "@capacitor/core": "8.7.2",
+    "@capacitor/filesystem": "8.1.7",
+    "@capacitor/share": "8.0.4",
     "@ebarooni/capacitor-calendar": "8.12.1"
   }
 }
