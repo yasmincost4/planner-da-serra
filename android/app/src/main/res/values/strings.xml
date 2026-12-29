@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Planner da serra</string>
+    <string name="title_activity_main">Planner da serra</string>
+    <string name="package_name">br.serra.planner</string>
+    <string name="custom_url_scheme">br.serra.planner</string>
+</resources>
